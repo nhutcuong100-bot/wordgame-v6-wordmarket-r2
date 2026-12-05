@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WORDMARKET — buy the climb</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f4ecd8; color: #2c2417; }
+  header { padding: 10px 24px 0; display: flex; align-items: baseline; gap: 14px; }
+  header h1 { margin: 0; font-size: 34px; letter-spacing: 4px; color: #0f766e; }
+  header p { margin: 0; color: #6b5d43; font-style: italic; }
+  main { padding: 8px 24px 20px; }
+  .screen[hidden] { display: none; }
+  .panel { background: #fffaf0; border: 1px solid #d8c9a3; border-radius: 10px; padding: 14px 18px; }
+  .rule-banner { background: #0f766e; border: 2px solid #0d5c56; border-radius: 10px; padding: 12px 18px; margin-bottom: 12px; font-size: 20px; line-height: 1.45; color: #fffaf0; }
+  .rule-banner b { color: #ffd94d; }
+  .howto h2, .markets h2 { margin: 0 0 8px; color: #0f766e; font-size: 20px; }
+  .howto p, .howto li { line-height: 1.4; margin: 2px 0; }
+  .howto ul { margin: 4px 0; padding-left: 20px; }
+  .howto .keys b { background: #f4ecd8; border: 1px solid #b8a67a; border-radius: 4px; padding: 0 6px; }
+  .example { font-size: 19px; letter-spacing: 2px; color: #0f766e; margin: 8px 0 0; }
+  .ladder-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  .ladder-demo .arrow { color: #b8a67a; font-size: 18px; }
+  .markets { margin-top: 12px; }
+  #market-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .market-btn { display: block; width: 100%; text-align: left; margin: 0; padding: 8px 12px;
+    background: #f4ecd8; color: #2c2417; border: 1px solid #b8a67a; border-radius: 8px;
+    font-family: inherit; font-size: 15px; cursor: pointer; }
+  .market-btn:hover { border-color: #0f766e; }
+  .market-btn b { color: #0f766e; }
+  .market-btn span { color: #6b5d43; }
+  .hud { display: flex; gap: 10px; flex-wrap: wrap; font-size: 17px; margin-bottom: 10px; }
+  .stat { background: #fffaf0; border: 1px solid #d8c9a3; border-radius: 8px; padding: 6px 10px; }
+  .stat b { color: #0f766e; }
+  .stat .lbl { color: #6b5d43; font-size: 12px; margin-right: 6px; text-transform: uppercase; letter-spacing: 1px; }
+  .stat.deal { background: #ffd94d; border-color: #b8860b; }
+  .stat.deal b { color: #6b5312; }
+  .play-grid { display: grid; grid-template-columns: 260px 1fr 260px; gap: 16px; align-items: start; }
+  .floor { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; margin: 2px 0; }
+  .floor.cur { background: #d9efe8; outline: 2px solid #0f766e; }
+  .floor.top { background: #e8e0c8; }
+  .floor-num { width: 22px; text-align: center; color: #6b5d43; }
+  .floor-word { font-size: 20px; letter-spacing: 4px; font-weight: bold; }
+  .badge { font-size: 12px; border-radius: 4px; padding: 2px 6px; }
+  .badge.top { background: #0f766e; color: #fffaf0; }
+  .now-word { font-size: 22px; letter-spacing: 6px; font-weight: bold; color: #0f766e; }
+  .now-line { font-size: 16px; color: #6b5d43; margin: 4px 0 10px; }
+  .offers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .offer { border-radius: 10px; padding: 12px 10px; text-align: center; font-family: inherit; cursor: pointer; background: #fffaf0; border: 2px solid #0f766e; color: #2c2417; }
+  .offer:hover { background: #d9efe8; }
+  .offer .w { display: block; font-size: 26px; letter-spacing: 4px; font-weight: bold; }
+  .offer .p { display: block; font-size: 18px; color: #0f766e; font-weight: bold; margin-top: 4px; }
+  .offer .why { display: block; font-size: 13px; color: #6b5d43; margin-top: 2px; line-height: 1.3; }
+  .offer.deal { background: #ffd94d; border-color: #b8860b; }
+  .offer.deal .p { color: #6b5312; }
+  .offer.summit-offer { background: #0f766e; border-color: #0d5c56; color: #fffaf0; }
+  .offer.summit-offer .p, .offer.summit-offer .why { color: #ffe08a; }
+  .msg { min-height: 24px; font-size: 17px; margin: 8px 0; }
+  .msg.good { color: #0f766e; }
+  .msg.bad { color: #b91c1c; }
+  .msg.deal { color: #6b5312; font-weight: bold; }
+  .msg.info { color: #6b5d43; }
+  .hint { color: #6b5d43; margin-top: 10px; line-height: 1.4; }
+  .btns { display: flex; gap: 10px; margin-top: 8px; }
+  button.action { padding: 10px 18px; font-size: 16px; font-family: inherit; border-radius: 8px;
+    border: 1px solid #b8a67a; background: #0f766e; color: #fffaf0; font-weight: bold; cursor: pointer; }
+  button.action.ghost { background: #fffaf0; color: #2c2417; }
+  .path-strip { margin-top: 16px; }
+  .path-label { color: #6b5d43; font-size: 16px; margin-right: 10px; }
+  .path-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .path-chips .arrow { color: #b8a67a; font-size: 18px; }
+  .chip { padding: 9px 13px; border-radius: 8px; font-size: 21px; letter-spacing: 3px; font-weight: bold;
+    background: #f4ecd8; color: #2c2417; border: 1px solid #b8a67a; }
+  .chip.done { background: #d9efe8; border-color: #0f766e; color: #0f766e; }
+  .chip.cur { background: #fffaf0; border-color: #0f766e; color: #0f766e; outline: 2px solid #0f766e55; }
+  .chip.future { color: #b8a67a; }
+  .chip.summit { background: #0f766e; border-color: #0d5c56; color: #fffaf0; }
+  .market-side h3 { margin: 0 0 8px; color: #0f766e; font-size: 17px; }
+  .market-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 6px; font-size: 15px; }
+  .market-row.cur { background: #d9efe8; outline: 2px solid #0f766e; }
+  .market-row.done { color: #0f766e; }
+  .market-row .mark { width: 20px; text-align: center; flex: none; padding-top: 1px; }
+  .market-body { display: flex; flex-direction: column; }
+  .market-row .nm { font-weight: bold; white-space: nowrap; }
+  .market-row .meta { color: #6b5d43; font-size: 13px; }
+  .stats-line { margin: 10px 0 0; color: #6b5d43; font-size: 15px; }
+  .stats-line b { color: #0f766e; }
+  .score-line { color: #6b5d43; font-size: 14px; margin-top: 8px; }
+  .score-line b { color: #0f766e; }
+  #summit-body p, #over-body p { font-size: 18px; line-height: 1.5; }
+  .rope-seg { display: inline-block; width: 9px; height: 13px; border-radius: 2px; margin-right: 2px; background: #e8e0c8; border: 1px solid #b8a67a; vertical-align: -2px; }
+  .rope-seg.on { background: #0f766e; border-color: #0d5c56; }
+</style>
+</head>
+<body>
+<header><h1>WORDMARKET</h1><p>Buy the climb, one word at a time.</p></header>
+<main>
+  <section id="screen-title" class="screen">
+    <div class="rule-banner">Every floor, the market offers <b>3 words</b> — each one letter from where you stand, each with a <b>price</b>. Rare letters pay more. Buy the word you climb with. One card each floor is the <b>DEAL — double price</b>.</div>
+    <div class="panel howto">
+      <h2>How to play</h2>
+      <ul>
+        <li>Climb from the <b>start word</b> at the bottom to the <b>summit word</b> at the top — only buying the summit word finishes the market.</li>
+        <li>Each floor offers <b>3 words</b>, all one letter away from your word. Click a card to climb with it and earn its <b>price</b> in points.</li>
+        <li><b>Prices</b> come from letter rarity: common letters pay 1, rare letters (J, Q, X, Z) pay 8–10. A word full of rare letters is worth more.</li>
+        <li>One card each floor is the <b>DEAL</b>: it pays <b>double</b>. Deals change every floor — grab them when they lead somewhere good.</li>
+        <li>Every climb costs <b>1 rope</b>. Rope 0 and you fall. You have <b>3 lives</b>. The summit word is always on offer when you stand next to it.</li>
+        <li>Summit bonus: <b>+25 for each rope left</b>. Hints cost 10, 3 per market — a hint points at the best-value card.</li>
+      </ul>
+      <p class="keys">Controls: click a card to climb. <b>1</b> <b>2</b> <b>3</b> buy the first, second or third card. <b>H</b> = hint.</p>
+      <p class="example">Example climb:</p>
+      <div class="ladder-demo">
+        <span class="chip done">MINE</span><span class="arrow">→</span><span class="chip done">MILE</span><span class="arrow">→</span><span class="chip done">MOLE</span><span class="arrow">→</span><span class="chip done">MOLD</span><span class="arrow">→</span><span class="chip summit">★ GOLD</span>
+      </div>
+      <p class="stats-line"><b>8 markets</b> · <b>2,112</b> words in the book · <b>3 offers</b> a floor · <b>DEAL pays double</b> · <b>3 lives</b></p>
+    </div>
+    <div class="panel markets">
+      <h2>Choose your market</h2>
+      <div id="market-list">
+        <button class="market-btn" data-market="0"><b>1. Goldmarket</b> — MINE → GOLD <span>· 4 climbs · Easy</span></button>
+        <button class="market-btn" data-market="1"><b>2. Coinmarket</b> — COIN → BANK <span>· 5 climbs · Easy</span></button>
+        <button class="market-btn" data-market="2"><b>3. Moonmarket</b> — MOON → STAR <span>· 5 climbs · Medium</span></button>
+        <button class="market-btn" data-market="3"><b>4. Dawnmarket</b> — DAWN → DUSK <span>· 5 climbs · Medium</span></button>
+        <button class="market-btn" data-market="4"><b>5. Embermarket</b> — FIRE → COAL <span>· 5 climbs · Medium</span></button>
+        <button class="market-btn" data-market="5"><b>6. Pondmarket</b> — FROG → TOAD <span>· 5 climbs · Medium</span></button>
+        <button class="market-btn" data-market="6"><b>7. Cashmarket</b> — CASH → RICH <span>· 6 climbs · Hard</span></button>
+        <button class="market-btn" data-market="7"><b>8. Rainmarket</b> — RAIN → SNOW <span>· 6 climbs · Hard</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-play" class="screen" hidden>
+    <div class="hud">
+      <span class="stat" id="hud-score">Score 0</span><span class="stat deal" id="hud-deal">Deal —</span>
+      <span class="stat" id="hud-rope">Rope 0</span><span class="stat" id="hud-lives">♥♥♥</span>
+      <span class="stat" id="hud-market"></span><span class="stat" id="hud-floor"></span>
+      <span class="stat" id="hud-route"></span><span class="stat" id="hud-hints"></span><span class="stat" id="hud-cleared"></span>
+    </div>
+    <div class="play-grid">
+      <div class="panel"><div id="market-floors"></div></div>
+      <div class="panel">
+        <div class="now-line">You stand on</div>
+        <div class="now-word" id="now-word">MINE</div>
+        <div class="now-line" id="route-line"></div>
+        <div class="offers" id="offers"></div>
+        <div class="msg" id="msg"></div>
+        <div class="btns">
+          <button class="action ghost" id="btn-hint">Hint — best value −10</button>
+          <button class="action ghost" id="btn-restart">Restart market</button>
+        </div>
+        <p class="hint">Click a card to buy that word and climb. Rare letters pay more; the gold DEAL card pays double. Only the summit word finishes the market.</p>
+      </div>
+      <div class="panel market-side">
+        <h3>Markets</h3>
+        <div id="market-side-list"></div>
+      </div>
+    </div>
+    <div class="panel path-strip">
+      <span class="path-label">Climb path:</span>
+      <div class="path-chips" id="path-chips"></div>
+      <div class="score-line">Score: word <b>price</b> per climb · <b>DEAL pays double</b> · summit <b>+25</b> per rope left · hint <b>−10</b></div>
+    </div>
+  </section>
+
+  <section id="screen-summit" class="screen" hidden>
+    <div class="panel">
+      <h2 id="summit-title">Market cleared!</h2>
+      <div id="summit-body"></div>
+      <div class="btns"><button class="action" id="btn-next">Next market →</button></div>
+    </div>
+  </section>
+
+  <section id="screen-over" class="screen" hidden>
+    <div class="panel">
+      <h2>Out of lives</h2>
+      <div id="over-body"><p id="over-score"></p><p>The market closes. Come back and buy it again.</p></div>
+      <div class="btns"><button class="action" id="btn-again">Back to markets</button></div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { startGame } from "./src/main.js";
+const $ = (id) => document.getElementById(id);
+startGame({
+  screens: { title: $("screen-title"), play: $("screen-play"), summit: $("screen-summit"), over: $("screen-over") },
+  score: $("hud-score"), deal: $("hud-deal"), rope: $("hud-rope"), lives: $("hud-lives"),
+  marketName: $("hud-market"), floor: $("hud-floor"), route: $("hud-route"), hints: $("hud-hints"), cleared: $("hud-cleared"),
+  floors: $("market-floors"), msg: $("msg"), nowWord: $("now-word"), routeLine: $("route-line"),
+  offers: $("offers"),
+  sideList: $("market-side-list"),
+  pathChips: $("path-chips"),
+  hintBtn: $("btn-hint"), restartBtn: $("btn-restart"),
+  nextBtn: $("btn-next"), againBtn: $("btn-again"), marketList: $("market-list"),
+  summitTitle: $("summit-title"), summitBody: $("summit-body"), overScore: $("over-score"),
+});
+</script>
+</body>
+</html>
